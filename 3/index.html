@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SYDE 572 Assignment 3</title>
+
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+<main class="assignment-page">
+
+<p><a href="../index.html">← Back to Portfolio</a></p>
+
+<h1>Assignment 3: PCA</h1>
+
+<p>
+    This assignment explores dimensionality reduction using Principal Component
+    Analysis (PCA) and ISOMAP. Part 1 applies PCA by hand to a small 2D dataset.
+    Parts 2 to 5 use the
+    <a href="https://archive.ics.uci.edu/dataset/53/iris" target="_blank">UCI Iris dataset</a>,
+    which contains 150 flowers from three species (setosa, versicolor and virginica),
+    each described by four features measured in cm: sepal length, sepal width,
+    petal length and petal width.
+</p>
+
+
+<section id="part1">
+
+    <h2>Part 1: PCA by Hand</h2>
+
+    <figure>
+        <img src="images/P1.jpg"
+             alt="Part 1 PCA hand calculations page 1"
+             class="assignment-image">
+        <figcaption>PCA hand calculations, page 1.</figcaption>
+    </figure>
+
+    <figure>
+        <img src="images/P1.2.png"
+             alt="Part 1 PCA hand calculations page 2"
+             class="assignment-image">
+        <figcaption>PCA hand calculations, page 2.</figcaption>
+    </figure>
+
+</section>
+
+
+<section id="part2">
+
+    <h2>Part 2: Data Visualization</h2>
+
+    <p>
+        The dataset was marginalized onto two features, petal length and petal width,
+        by removing the two sepal feature dimensions.
+    </p>
+
+    <figure>
+        <img src="images/P2_petal_2d.png"
+             alt="Scatter plot of petal length versus petal width coloured by species"
+             class="graph-image">
+        <figcaption>2D marginalization: petal length vs. petal width.</figcaption>
+    </figure>
+
+    <p>
+        Setosa forms a very clear and separate cluster in the bottom-left of the graph. Its petal
+        lengths are around 1.0–1.9 cm and its petal widths are around 0.1–0.6 cm. There is also a
+        noticeable gap between setosa and the other two species, since there are no flowers with
+        petal lengths between about 1.9 and 3.0 cm. Because of this, a simple threshold such as
+        petal length &lt; 2.5 cm would classify setosa correctly.
+    </p>
+
+    <p>
+        Versicolor and virginica are also mostly separated, but there is some overlap between them.
+        Versicolor is generally in the middle of the graph, with petal lengths around 3.0–5.1 cm and
+        widths around 1.0–1.8 cm. Virginica is mostly in the upper-right, with lengths around
+        4.5–6.9 cm and widths around 1.4–2.5 cm. The main overlap occurs around petal lengths of
+        4.5–5.1 cm and widths of 1.5–1.8 cm, which means flowers in this region would be harder to
+        classify.
+    </p>
+
+    <p>
+        There is also a strong positive relationship between petal length and petal width. As petal
+        length increases, petal width generally increases as well, which creates the diagonal pattern
+        seen in the graph. The species are roughly arranged along this diagonal by size, starting with
+        setosa, followed by versicolor, and then virginica.
+    </p>
+
+    <p>
+        Yes, this marginalization shows clear clustering between the species. The petal features
+        separate setosa very well, while versicolor and virginica are also mostly separated with only
+        a small region of overlap. This suggests that petal length and petal width are useful features
+        for classifying the Iris species.
+    </p>
+
+</section>
+
+
+<section id="part3">
+
+    <h2>Part 3: PCA</h2>
+
+    <p>
+        PCA was performed using all four Iris features with scikit-learn. Since all of the features
+        are measured in centimetres, no additional rescaling was applied. scikit-learn automatically
+        centers the data by subtracting the mean of each feature before performing PCA.
+    </p>
+
+
+    <h3>PCA Axis Vectors</h3>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Axis</th><th>Sepal length</th><th>Sepal width</th><th>Petal length</th><th>Petal width</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>PC1</td><td>0.3616</td><td>-0.0823</td><td>0.8566</td><td>0.3588</td></tr>
+            <tr><td>PC2</td><td>0.6565</td><td>0.7297</td><td>-0.1758</td><td>-0.0747</td></tr>
+            <tr><td>PC3</td><td>-0.5810</td><td>0.5964</td><td>0.0725</td><td>0.5491</td></tr>
+            <tr><td>PC4</td><td>0.3173</td><td>-0.3241</td><td>-0.4797</td><td>0.7511</td></tr>
+        </tbody>
+    </table>
+
+    <span class="inline-equation">
+        Mean subtracted before PCA: [5.843, 3.054, 3.759, 1.199]
+    </span>
+
+    <p>
+        Each row is a unit vector (&Vert;w&Vert; = 1) that represents the direction of that principal
+        component in the original four-dimensional feature space. PC1 is mainly influenced by petal
+        length, with a weight of 0.857, along with smaller contributions from sepal length and petal
+        width. This means PC1 mostly represents overall flower size, particularly petal size. PC2 is
+        more strongly influenced by the sepal features, especially sepal width (0.730) and sepal
+        length (0.657).
+    </p>
+
+
+    <h3>1D: PC1</h3>
+
+    <figure>
+        <img src="images/P3_pca_1d.png"
+             alt="Histogram of the Iris data projected onto the first principal component"
+             class="graph-image">
+        <figcaption>Iris data projected onto the major axis (PC1).</figcaption>
+    </figure>
+
+    <p>
+        When the data is projected onto PC1, setosa forms a completely separate cluster between
+        approximately −3.2 and −2.0. Versicolor and virginica are mostly found on the more positive
+        side of PC1. Versicolor is generally between −1 and 1.5, while virginica is mostly between 1
+        and 4. There is some overlap between these two species, but overall PC1 alone does a good job
+        of separating the three groups, especially setosa.
+    </p>
+
+
+    <h3>2D: PC1 and PC2</h3>
+
+    <figure>
+        <img src="images/P3_pca_2d.png"
+             alt="Scatter plot of the Iris data projected onto the first two principal components"
+             class="graph-image">
+        <figcaption>Iris data projected onto the top 2 PCs.</figcaption>
+    </figure>
+
+    <p>
+        Adding PC2 spreads the data vertically, but most of the separation between the species still
+        occurs along PC1. Setosa has a relatively large spread along PC2, but this mainly shows
+        variation within the species rather than helping separate it from the others. Versicolor and
+        virginica still overlap around PC1 values of approximately 1–1.5. This suggests that PC2 does
+        not add much additional information for separating the species.
+    </p>
+
+
+    <h3>3D: PC1, PC2, and PC3</h3>
+
+    <figure>
+        <img src="images/P3_pca_3d.png"
+             alt="3D scatter plot of the Iris data projected onto the first three principal components"
+             class="graph-image">
+        <figcaption>Iris data projected onto the top 3 PCs.</figcaption>
+    </figure>
+
+    <p>
+        Adding PC3 does not noticeably improve the separation between the species. PC3 only ranges
+        from about −0.6 to 0.8 and explains around 1.7% of the total variance, so it contributes much
+        less information than PC1. As a result, the 3D plot looks similar to the 2D plot with some
+        additional spread in the third direction.
+    </p>
+
+
+    <h3>Discussion</h3>
+
+    <p>
+        Most of the important structure in the data appears along PC1. This agrees with the results
+        from Part 2, where the petal features produced the clearest separation between the species.
+        PC1 is dominated by the petal features: its loadings are [0.361, −0.085, 0.857, 0.358], so 
+        petal length contributes about 73% of the direction (0.857² ≈ 0.73) and petal width about 13%. 
+        This matches Part 2, where the petal features separated the species best. Petal length also 
+        has the largest variance of the four features (3.10 of 4.54, about 68%), which is why PCA weights 
+        it so heavily on unstandardized data.
+    </p>
+
+    <p>
+        It is also important to note that PCA does not use the species labels when finding the
+        principal components. Instead, it finds the directions that capture the greatest amount of
+        variation in the data. In this case, the direction with the greatest variation also happens
+        to separate the Iris species fairly well.
+    </p>
+
+</section>
+
+
+<section id="part4">
+
+    <h2>Part 4: Data Compression</h2>
+
+    <h3>Method</h3>
+
+    <p>
+        Let X<sub>c</sub> represent the centered data matrix, with dimensions 4 &times; 150, where
+        each column represents one centered flower. Following Slide 111, the covariance matrix is
+        calculated as
+    </p>
+
+    <span class="inline-equation">
+        &Sigma; = (1/n) X<sub>c</sub>X<sub>c</sub><sup>T</sup>
+    </span>
+
+    <p>
+        where n = 150. The eigenvalues of this covariance matrix, &lambda;<sub>i</sub>, represent the
+        amount of variance captured by each principal component.
+    </p>
+
+
+    <h3>Connection Between the Frobenius Norm and Variance</h3>
+
+    <p>
+        The squared Frobenius norm is the sum of the squared values in the centered data matrix:
+    </p>
+
+    <span class="inline-equation">
+        &Vert;X<sub>c</sub>&Vert;<sub>F</sub><sup>2</sup> = &Sigma;<sub>i</sub> &Sigma;<sub>j</sub> x<sub>ij</sub><sup>2</sup>
+    </span>
+
+    <p>
+        Since the data has already been centered, each diagonal entry of the covariance matrix
+        represents the variance of one of the four features. Adding these diagonal values gives the
+        total variance in the dataset:
+    </p>
+
+    <span class="inline-equation">
+        tr(&Sigma;) = (1/n) &Vert;X<sub>c</sub>&Vert;<sub>F</sub><sup>2</sup>
+    </span>
+
+    <p>
+        This shows that the Frobenius norm is directly related to the total amount of variance in the
+        data.
+    </p>
+
+    <p>
+        PCA changes the orientation of the data but does not change the total variance. Therefore, the
+        total variance can also be written as the sum of the eigenvalues of the covariance matrix:
+    </p>
+
+    <span class="inline-equation">
+        tr(&Sigma;) = &Sigma;<sub>i</sub> &lambda;<sub>i</sub>
+    </span>
+
+    <p>Therefore,</p>
+
+    <span class="inline-equation">
+        &Vert;X<sub>c</sub>&Vert;<sub>F</sub><sup>2</sup> = n &Sigma;<sub>i</sub> &lambda;<sub>i</sub>
+    </span>
+
+    <p>
+        This means that the squared Frobenius norm of the centered data is equal to the total variance
+        captured by all principal components multiplied by the number of samples.
+    </p>
+
+    <span class="inline-equation">
+        &Vert;X<sub>c</sub>&Vert;<sub>F</sub><sup>2</sup> / n = tr(&Sigma;) = &Sigma;<sub>i</sub> &lambda;<sub>i</sub> = 4.5388
+    </span>
+
+    <p>
+        The fraction of variance explained by the first k PCs is (slides 115, 123):
+    </p>
+
+    <span class="inline-equation">
+        r<sub>k</sub> = (&lambda;<sub>1</sub> + &hellip; + &lambda;<sub>k</sub>) / (&lambda;<sub>1</sub> + &hellip; + &lambda;<sub>4</sub>)
+    </span>
+
+
+    <h3>Results</h3>
+
+    <figure>
+        <img src="images/P4_variance_explained.png"
+             alt="Bar chart of variance explained by each principal component with cumulative line"
+             class="graph-image">
+        <figcaption>Variance explained by each principal component, with the cumulative total r<sub>k</sub>.</figcaption>
+    </figure>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>PC</th><th>&lambda;<sub>i</sub></th><th>Share</th><th>Cumulative r<sub>k</sub></th></tr>
+        </thead>
+        <tbody>
+            <tr class="highlight-row"><td>PC1</td><td>4.1967</td><td>92.46%</td><td>92.46%</td></tr>
+            <tr class="highlight-row"><td>PC2</td><td>0.2406</td><td>5.30%</td><td>97.76%</td></tr>
+            <tr><td>PC3</td><td>0.0780</td><td>1.72%</td><td>99.48%</td></tr>
+            <tr><td>PC4</td><td>0.0235</td><td>0.52%</td><td>100.00%</td></tr>
+            <tr><td>Total</td><td>4.5388</td><td></td><td></td></tr>
+        </tbody>
+    </table>
+
+
+    <h3>Q1: How much variance does the 2D representation explain?</h3>
+
+    <span class="inline-equation">
+        r<sub>2</sub> = (4.1967 + 0.2406) / 4.5388 = 97.76%
+    </span>
+
+    <p>
+        The 2D representation from Part 3 explains 97.76% of the total variance in the data. This
+        means that only about 2.2% of the variance is lost when PC3 and PC4 are removed.
+    </p>
+
+
+    <h3>Q2: How many PCs are needed to explain 50% of the variance?</h3>
+
+    <p>
+        Only one principal component is needed. PC1 alone explains 92.46% of the total variance,
+        which is already well above 50%.
+    </p>
+
+
+    <h3>Discussion</h3>
+
+    <p>
+        PCA tries to capture as much of the variation in the data as possible using as few components
+        as possible. This is very clear for the Iris dataset, since PC1 alone explains over 92% of the
+        variance and the first two PCs explain almost 98%. This means the original 4D data can be
+        represented in 2D while still keeping almost all of its information.
+    </p>
+
+    <p>
+        This also agrees with Part 3, where adding a third dimension did not noticeably change the
+        separation between the species. PC1 is especially dominant because the features were not
+        rescaled before PCA, and petal length has a larger spread than the other features.
+    </p>
+
+</section>
+
+
+<section id="part5">
+
+    <h2>Part 5: Non-linear Components</h2>
+
+    <h3>Method</h3>
+
+    <p>
+        ISOMAP was applied to all four Iris features using scikit-learn, with k = 3 nearest
+        neighbours and two output dimensions. The results were then compared to the 2D PCA
+        representation from Part 3.
+    </p>
+
+    <figure>
+        <img src="images/P5_isomap_vs_pca.png"
+             alt="Side-by-side scatter plots of the 2D PCA and ISOMAP (k = 3) embeddings of Iris"
+             class="graph-image">
+        <figcaption>2D PCA (left) vs. ISOMAP with 3 nearest neighbours (right).</figcaption>
+    </figure>
+
+
+    <h3>Observations</h3>
+
+    <p>
+        With k = 3, the nearest-neighbour graph separates into two disconnected groups. One group
+        contains all 50 setosa flowers, while the other contains all 100 versicolor and virginica
+        flowers. This means that none of the setosa flowers have a versicolor or virginica flower among
+        their three nearest neighbours. This supports what was seen in Parts 2 and 3, where setosa was
+        clearly separated from the other two species.
+    </p>
+
+    <p>
+        In the ISOMAP plot, setosa again forms its own isolated cluster, with component 1 values
+        ranging from about −5.1 to −3.4. However, there is very little spread along component 2, with
+        values only ranging from about −0.42 to −0.30. This is different from PCA, where setosa had a
+        much larger vertical spread of approximately −0.9 to 1.3.
+    </p>
+
+    <p>
+        Versicolor and virginica are more spread out in the ISOMAP representation and form a curved
+        pattern. However, the two species still overlap in the middle, particularly around component 1
+        values of about 0.2 to 2.7. Therefore, ISOMAP changes the shape of the representation but does
+        not completely separate versicolor and virginica.
+    </p>
+
+
+    <h3>Classification Check</h3>
+
+    <p>
+        A 5-nearest-neighbour classifier with 10-fold cross-validation was run on each 2D embedding.
+    </p>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Method</th><th>Accuracy</th></tr>
+        </thead>
+        <tbody>
+            <tr class="highlight-row"><td>PCA</td><td>0.960 &plusmn; 0.044</td></tr>
+            <tr><td>ISOMAP</td><td>0.913 &plusmn; 0.031</td></tr>
+        </tbody>
+    </table>
+
+
+    <h3>Discussion</h3>
+
+    <p>
+        ISOMAP does not separate the Iris species better than PCA. With k = 3, it actually performs
+        slightly worse. ISOMAP is most useful when the data follows a curved or nonlinear structure,
+        where straight-line distances do not represent the true relationships between points very well.
+        The Iris dataset appears to be mostly linear, since Part 4 showed that PC1 alone explains about
+        92% of the total variance. Because of this, PCA already captures most of the important
+        structure in the data.
+    </p>
+
+    <p>
+        The ISOMAP results also depend on the choice of k. Using only 3 neighbours makes the graph very
+        local and more sensitive to noise or repeated measurements. Since the Iris measurements are
+        rounded to 0.1 cm, some values are repeated, which can affect the neighbour graph and distort
+        the area where versicolor and virginica overlap. Like PCA, ISOMAP also does not use the species
+        labels, so neither method is specifically designed to maximize class separation.
+    </p>
+
+    <p>
+        For data compression, PCA is more useful for this dataset. The 2D PCA representation keeps
+        97.76% of the total variance, and the reduced data can be transformed back into an
+        approximation of the original 4D measurements. ISOMAP does not provide the same clear measure
+        of how much information is preserved and does not directly reconstruct the original features.
+        Overall, PCA is the better choice for Iris because it gives better classification performance,
+        with 0.960 compared to 0.913 for ISOMAP, while also providing a more useful compressed
+        representation of the data.
+    </p>
+
+</section>
+
+
+<section id="code">
+
+    <h2>Source Code</h2>
+
+    <p>
+        The Python implementations used for each part are linked below.
+    </p>
+
+    <div class="code-links">
+
+        <a href="code/A3_Part2.py" target="_blank">
+            Part 2 - Data Visualization
+        </a>
+
+        <a href="code/A3_Part3.py" target="_blank">
+            Part 3 - PCA
+        </a>
+
+        <a href="code/A3_Part4.py" target="_blank">
+            Part 4 - Data Compression
+        </a>
+
+        <a href="code/A3_Part5.py" target="_blank">
+            Part 5 - Non-linear Components (ISOMAP)
+        </a>
+
+    </div>
+
+</section>
+
+</main>
+
+</body>
+
+</html>
