@@ -225,3 +225,46 @@ a:hover {
     gap: 12px;
     margin: 20px 0 50px 0;
 }
+
+
+/* =========================
+   ASSIGNMENT CARDS (home page)
+   ========================= */
+
+.assignment-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 30px 0 50px 0;
+}
+
+.assignment-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    font-weight: normal;
+
+    background-color: #fff0f7;
+    border: 2px solid #efb6d2;
+    border-radius: 14px;
+    padding: 20px 30px;
+}
+
+.assignment-card:hover {
+    color: inherit;
+    border-color: #d86b9c;
+}
+
+.assignment-card h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.assignment-card p {
+    margin: 0 0 12px 0;
+}
+
+.assignment-card .view-link {
+    color: #b24978;
+    font-weight: 600;
+}
