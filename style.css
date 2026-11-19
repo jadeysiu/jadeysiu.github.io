@@ -268,3 +268,18 @@ a:hover {
     color: #b24978;
     font-weight: 600;
 }
+
+
+/* =========================
+   NEGATIVE PUSH ROWS (Assignment 4)
+   ========================= */
+
+.results-table .negative-row td {
+    background-color: #fdeef5;
+}
+
+.results-table .discussed-row td {
+    background-color: #f4a9cb;
+    color: #4e2b3b;
+    font-weight: 700;
+}

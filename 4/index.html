@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SYDE 572 Assignment 4</title>
+
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+<main class="assignment-page">
+
+<p><a href="../index.html">← Back to Portfolio</a></p>
+
+<h1>Assignment 4: Naive Bayes Sentiment Classification</h1>
+
+
+<section id="methods">
+
+    <h2>Methods</h2>
+
+    <p>
+        The data was split 80/20 into training and test sets. The classifier uses Laplace (add-1) smoothing and log probabilities, and words not seen in training are skipped.
+    </p>
+
+</section>
+
+
+<section id="sanity-checks">
+
+    <h2>Sanity Checks</h2>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Document</th><th>P(pos, doc)</th><th>P(neg, doc)</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>great</td><td>0.00132</td><td>0.00053</td></tr>
+            <tr><td>bad</td><td>0.00017</td><td>0.00045</td></tr>
+        </tbody>
+    </table>
+
+    <p>
+        P(pos, "great") = 0.00132, which is within the expected 0.001–0.002 range and higher than neg. For "bad", neg is higher. The document ['a', 'top-quality', 'performance'] runs without crashing (log score −12.8).
+    </p>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Document</th><th>classify_nb</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>great</td><td>pos</td></tr>
+            <tr><td>bad</td><td>neg</td></tr>
+            <tr><td>waste of money</td><td>neg</td></tr>
+            <tr><td>highly recommend</td><td>pos</td></tr>
+        </tbody>
+    </table>
+
+</section>
+
+
+<section id="discussion">
+
+    <h2>Discussion</h2>
+
+    <p>
+        The overall accuracy of the classifier was ~81.54%, to understand why reviews were misclassified, I computed how strongly each word pushed toward each class: log P(word | pos) − log P(word | neg). A negative value means the word pushed the review toward the negative class, and a positive value toward the positive class. I then looked at short misclassified reviews with the largest gap between the two class scores, meaning the classifier was confidently wrong. All three examples below were positive reviews that the classifier guessed as negative.
+    </p>
+
+    <p>
+        The first and most confident mistake (gap of 8.1) reads: “i bought zonealarm internet security suite for the included zonealarm pro firewall ( it cost much less that way ) . if i did n’t already have norton antivirus , i ‘d use the antivirus , too.” There is no strong opinion in this review; it mostly recounts what product was purchased. Looking at how each word pushed the prediction, “zonealarm” (−1.49, appearing twice), “norton” (−1.39), “antivirus” (−0.79, appearing twice), and “internet” (−0.50) all pushed toward the negative class. The classifier likely learned that these product names and terms usually appear in negative reviews, since antivirus software tends to receive complaints, so it grouped this review into the negative class. The words “did” (−0.48) and “n’t” (−0.38) also swayed the prediction. Here they form a neutral condition (“if I didn’t already have…”) rather than a negative opinion, but because they appear much more often in negative reviews, they push negative regardless of how they are used.
+    </p>
+
+    <p>
+        Similarly, the next review (gap of 7.4) reads: “over the last two years , i have found h&amp;r block ‘s tax cut software to be simple to use to process an otherwise complex tax return . i would recommend it to anyone who wants a reliable tax preparation source without having to pay the accountant ‘s fees.” Names and terms like “h&amp;r” (−1.62), “block” (−1.03), “tax” (−0.87), “fees” (−1.11), and “return” (−1.11) greatly outweighed positive words like “recommend” (+0.60) and “simple” (+0.46), especially since words like “tax” appeared three times and were counted each time. This example highlights a limitation of the bag-of-words approach that Naive Bayes uses: each word is scored independently, without context, so the same word can carry different meanings. Here “return” refers to a tax return, but in the training data it most often means returning a product, which is common in complaints.
+    </p>
+
+    <p>
+        The third review (gap of 5.5) states: “this movie is a reallllllllllllly scary movie . the only part i did n’t like was that pervert mikks in the beginning . be warned of grossness . that is all i need to say.” The word “scary” pushes negative (−0.52), but for a review of a horror movie it should be considered positive. The same pattern appears again with “did” (−0.48) and “n’t” (−0.38): this is a negative critique of a specific scene, while the overall review was positive. The words “warned” (−1.58) and “pervert” (−1.39) also had a large influence for the same reason mentioned previously. Additionally, the most enthusiastic word, “reallllllllllllly”, was never seen in training because of its spelling, so it was skipped entirely and its emphasis was lost. This example highlights the classifier’s difficulty with mixed reviews, where it cannot weigh the overall praise above one complaint, as well as the importance of context.
+    </p>
+
+    <p>
+        Overall, these errors show several patterns: topic and product words (antivirus, tax) carry sentiment from the training data even when they express no opinion; words with more than one meaning are treated identically; and the classifier has no understanding of context, so mixed reviews and genre-specific words like “scary” are misjudged. Notably, all of the most confident mistakes were positive reviews guessed as negative. Very common words such as “i”, “did”, “n’t”, and “was” all lean slightly negative, so calm, factual positive reviews without strong praise words tend to drift toward the negative class. Very basic words used to form sentences, like “it”, “to”, “i”, and “that”, all have small negative ratings.
+    </p>
+
+</section>
+
+
+<section id="results">
+
+    <h2>Misclassified Reviews</h2>
+
+    <span class="inline-equation">
+        Accuracy: 81.54%
+    </span>
+
+
+    <h3>Example 1 (gap: 8.1)</h3>
+
+    <p><strong>Real:</strong> positive &nbsp;|&nbsp; <strong>Guessed:</strong> negative</p>
+
+    <span class="inline-equation">
+        i bought zonealarm internet security suite for the included zonealarm pro firewall ( it cost much less that way ) . if i did n&#x27;t already have norton antivirus , i &#x27;d use the antivirus , too
+    </span>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Word</th><th>Count in pos</th><th>Count in neg</th><th>Push</th></tr>
+        </thead>
+        <tbody>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr class="negative-row"><td>bought</td><td>543</td><td>686</td><td>&minus;0.24</td></tr>
+            <tr class="discussed-row"><td>zonealarm</td><td>4</td><td>21</td><td>&minus;1.49</td></tr>
+            <tr class="discussed-row"><td>internet</td><td>70</td><td>115</td><td>&minus;0.50</td></tr>
+            <tr class="negative-row"><td>security</td><td>56</td><td>91</td><td>&minus;0.49</td></tr>
+            <tr><td>suite</td><td>58</td><td>30</td><td>+0.64</td></tr>
+            <tr><td>for</td><td>6707</td><td>6033</td><td>+0.10</td></tr>
+            <tr><td>the</td><td>33502</td><td>31914</td><td>+0.04</td></tr>
+            <tr><td>included</td><td>138</td><td>74</td><td>+0.61</td></tr>
+            <tr class="discussed-row"><td>zonealarm</td><td>4</td><td>21</td><td>&minus;1.49</td></tr>
+            <tr><td>pro</td><td>97</td><td>86</td><td>+0.11</td></tr>
+            <tr class="negative-row"><td>firewall</td><td>23</td><td>27</td><td>&minus;0.16</td></tr>
+            <tr><td>(</td><td>3453</td><td>2891</td><td>+0.17</td></tr>
+            <tr class="negative-row"><td>it</td><td>11728</td><td>12338</td><td>&minus;0.06</td></tr>
+            <tr class="negative-row"><td>cost</td><td>99</td><td>141</td><td>&minus;0.36</td></tr>
+            <tr class="negative-row"><td>much</td><td>1005</td><td>1072</td><td>&minus;0.07</td></tr>
+            <tr class="negative-row"><td>less</td><td>257</td><td>273</td><td>&minus;0.07</td></tr>
+            <tr class="negative-row"><td>that</td><td>6915</td><td>7851</td><td>&minus;0.13</td></tr>
+            <tr class="negative-row"><td>way</td><td>734</td><td>764</td><td>&minus;0.05</td></tr>
+            <tr><td>)</td><td>3559</td><td>3021</td><td>+0.16</td></tr>
+            <tr class="negative-row"><td>.</td><td>29981</td><td>30682</td><td>&minus;0.03</td></tr>
+            <tr class="negative-row"><td>if</td><td>2093</td><td>2538</td><td>&minus;0.20</td></tr>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr class="discussed-row"><td>did</td><td>846</td><td>1364</td><td>&minus;0.48</td></tr>
+            <tr class="discussed-row"><td>n&#x27;t</td><td>2869</td><td>4174</td><td>&minus;0.38</td></tr>
+            <tr class="negative-row"><td>already</td><td>172</td><td>222</td><td>&minus;0.26</td></tr>
+            <tr class="negative-row"><td>have</td><td>4136</td><td>4264</td><td>&minus;0.04</td></tr>
+            <tr class="discussed-row"><td>norton</td><td>40</td><td>162</td><td>&minus;1.39</td></tr>
+            <tr class="discussed-row"><td>antivirus</td><td>16</td><td>36</td><td>&minus;0.79</td></tr>
+            <tr><td>,</td><td>27532</td><td>26333</td><td>+0.04</td></tr>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr class="negative-row"><td>&#x27;d</td><td>240</td><td>310</td><td>&minus;0.26</td></tr>
+            <tr><td>use</td><td>1313</td><td>917</td><td>+0.35</td></tr>
+            <tr><td>the</td><td>33502</td><td>31914</td><td>+0.04</td></tr>
+            <tr class="discussed-row"><td>antivirus</td><td>16</td><td>36</td><td>&minus;0.79</td></tr>
+            <tr><td>,</td><td>27532</td><td>26333</td><td>+0.04</td></tr>
+            <tr class="negative-row"><td>too</td><td>646</td><td>863</td><td>&minus;0.30</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Example 2 (gap: 7.4)</h3>
+
+    <p><strong>Real:</strong> positive &nbsp;|&nbsp; <strong>Guessed:</strong> negative</p>
+
+    <span class="inline-equation">
+        over the last two years , i have found h&amp;r block &#x27;s tax cut software to be simple to use to process an otherwise complex tax return . i would recommend it to anyone who wants a reliable tax preparation source without having to pay the accountant &#x27;s fees
+    </span>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Word</th><th>Count in pos</th><th>Count in neg</th><th>Push</th></tr>
+        </thead>
+        <tbody>
+            <tr class="negative-row"><td>over</td><td>772</td><td>814</td><td>&minus;0.06</td></tr>
+            <tr><td>the</td><td>33502</td><td>31914</td><td>+0.04</td></tr>
+            <tr><td>last</td><td>360</td><td>302</td><td>+0.17</td></tr>
+            <tr class="negative-row"><td>two</td><td>671</td><td>703</td><td>&minus;0.05</td></tr>
+            <tr><td>years</td><td>710</td><td>477</td><td>+0.39</td></tr>
+            <tr><td>,</td><td>27532</td><td>26333</td><td>+0.04</td></tr>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr class="negative-row"><td>have</td><td>4136</td><td>4264</td><td>&minus;0.04</td></tr>
+            <tr class="negative-row"><td>found</td><td>454</td><td>459</td><td>&minus;0.02</td></tr>
+            <tr class="discussed-row"><td>h&amp;r</td><td>2</td><td>14</td><td>&minus;1.62</td></tr>
+            <tr class="discussed-row"><td>block</td><td>12</td><td>35</td><td>&minus;1.03</td></tr>
+            <tr><td>&#x27;s</td><td>5309</td><td>4769</td><td>+0.10</td></tr>
+            <tr class="discussed-row"><td>tax</td><td>43</td><td>103</td><td>&minus;0.87</td></tr>
+            <tr class="negative-row"><td>cut</td><td>88</td><td>131</td><td>&minus;0.40</td></tr>
+            <tr class="negative-row"><td>software</td><td>507</td><td>579</td><td>&minus;0.14</td></tr>
+            <tr class="negative-row"><td>to</td><td>15877</td><td>16647</td><td>&minus;0.06</td></tr>
+            <tr class="negative-row"><td>be</td><td>2698</td><td>3082</td><td>&minus;0.14</td></tr>
+            <tr class="discussed-row"><td>simple</td><td>223</td><td>139</td><td>+0.46</td></tr>
+            <tr class="negative-row"><td>to</td><td>15877</td><td>16647</td><td>&minus;0.06</td></tr>
+            <tr><td>use</td><td>1313</td><td>917</td><td>+0.35</td></tr>
+            <tr class="negative-row"><td>to</td><td>15877</td><td>16647</td><td>&minus;0.06</td></tr>
+            <tr class="negative-row"><td>process</td><td>93</td><td>97</td><td>&minus;0.05</td></tr>
+            <tr><td>an</td><td>2106</td><td>1892</td><td>+0.10</td></tr>
+            <tr class="negative-row"><td>otherwise</td><td>54</td><td>103</td><td>&minus;0.64</td></tr>
+            <tr><td>complex</td><td>43</td><td>37</td><td>+0.14</td></tr>
+            <tr class="discussed-row"><td>tax</td><td>43</td><td>103</td><td>&minus;0.87</td></tr>
+            <tr class="discussed-row"><td>return</td><td>80</td><td>243</td><td>&minus;1.11</td></tr>
+            <tr class="negative-row"><td>.</td><td>29981</td><td>30682</td><td>&minus;0.03</td></tr>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr class="negative-row"><td>would</td><td>1450</td><td>2067</td><td>&minus;0.36</td></tr>
+            <tr class="discussed-row"><td>recommend</td><td>509</td><td>278</td><td>+0.60</td></tr>
+            <tr class="negative-row"><td>it</td><td>11728</td><td>12338</td><td>&minus;0.06</td></tr>
+            <tr class="negative-row"><td>to</td><td>15877</td><td>16647</td><td>&minus;0.06</td></tr>
+            <tr><td>anyone</td><td>350</td><td>256</td><td>+0.30</td></tr>
+            <tr><td>who</td><td>1356</td><td>1204</td><td>+0.11</td></tr>
+            <tr><td>wants</td><td>96</td><td>86</td><td>+0.10</td></tr>
+            <tr><td>a</td><td>16184</td><td>14857</td><td>+0.08</td></tr>
+            <tr><td>reliable</td><td>23</td><td>22</td><td>+0.03</td></tr>
+            <tr class="discussed-row"><td>tax</td><td>43</td><td>103</td><td>&minus;0.87</td></tr>
+            <tr><td>preparation</td><td>8</td><td>4</td><td>+0.58</td></tr>
+            <tr class="negative-row"><td>source</td><td>48</td><td>68</td><td>&minus;0.35</td></tr>
+            <tr><td>without</td><td>489</td><td>382</td><td>+0.24</td></tr>
+            <tr><td>having</td><td>351</td><td>253</td><td>+0.32</td></tr>
+            <tr class="negative-row"><td>to</td><td>15877</td><td>16647</td><td>&minus;0.06</td></tr>
+            <tr class="negative-row"><td>pay</td><td>76</td><td>180</td><td>&minus;0.86</td></tr>
+            <tr><td>the</td><td>33502</td><td>31914</td><td>+0.04</td></tr>
+            <tr class="negative-row"><td>accountant</td><td>7</td><td>12</td><td>&minus;0.49</td></tr>
+            <tr><td>&#x27;s</td><td>5309</td><td>4769</td><td>+0.10</td></tr>
+            <tr class="discussed-row"><td>fees</td><td>2</td><td>8</td><td>&minus;1.11</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Example 3 (gap: 5.5)</h3>
+
+    <p><strong>Real:</strong> positive &nbsp;|&nbsp; <strong>Guessed:</strong> negative</p>
+
+    <span class="inline-equation">
+        this movie is a reallllllllllllly scary movie . the only part i did n&#x27;t like was that pervert mikks in the beginning . be warned of grossness . that is all i need to say
+    </span>
+
+    <table class="results-table">
+        <thead>
+            <tr><th>Word</th><th>Count in pos</th><th>Count in neg</th><th>Push</th></tr>
+        </thead>
+        <tbody>
+            <tr class="negative-row"><td>this</td><td>9391</td><td>9608</td><td>&minus;0.03</td></tr>
+            <tr class="negative-row"><td>movie</td><td>973</td><td>1145</td><td>&minus;0.17</td></tr>
+            <tr><td>is</td><td>11862</td><td>10394</td><td>+0.12</td></tr>
+            <tr><td>a</td><td>16184</td><td>14857</td><td>+0.08</td></tr>
+            <tr class="discussed-row"><td>reallllllllllllly</td><td>&mdash;</td><td>&mdash;</td><td><em>never seen, skipped</em></td></tr>
+            <tr class="discussed-row"><td>scary</td><td>23</td><td>39</td><td>&minus;0.52</td></tr>
+            <tr class="negative-row"><td>movie</td><td>973</td><td>1145</td><td>&minus;0.17</td></tr>
+            <tr class="negative-row"><td>.</td><td>29981</td><td>30682</td><td>&minus;0.03</td></tr>
+            <tr><td>the</td><td>33502</td><td>31914</td><td>+0.04</td></tr>
+            <tr class="negative-row"><td>only</td><td>1256</td><td>1490</td><td>&minus;0.18</td></tr>
+            <tr><td>part</td><td>299</td><td>256</td><td>+0.15</td></tr>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr class="discussed-row"><td>did</td><td>846</td><td>1364</td><td>&minus;0.48</td></tr>
+            <tr class="discussed-row"><td>n&#x27;t</td><td>2869</td><td>4174</td><td>&minus;0.38</td></tr>
+            <tr class="negative-row"><td>like</td><td>1845</td><td>2204</td><td>&minus;0.19</td></tr>
+            <tr class="negative-row"><td>was</td><td>3915</td><td>5293</td><td>&minus;0.31</td></tr>
+            <tr class="negative-row"><td>that</td><td>6915</td><td>7851</td><td>&minus;0.13</td></tr>
+            <tr class="discussed-row"><td>pervert</td><td>0</td><td>3</td><td>&minus;1.39</td></tr>
+            <tr><td>mikks</td><td>&mdash;</td><td>&mdash;</td><td><em>never seen, skipped</em></td></tr>
+            <tr><td>in</td><td>8502</td><td>7586</td><td>+0.11</td></tr>
+            <tr><td>the</td><td>33502</td><td>31914</td><td>+0.04</td></tr>
+            <tr class="negative-row"><td>beginning</td><td>85</td><td>101</td><td>&minus;0.18</td></tr>
+            <tr class="negative-row"><td>.</td><td>29981</td><td>30682</td><td>&minus;0.03</td></tr>
+            <tr class="negative-row"><td>be</td><td>2698</td><td>3082</td><td>&minus;0.14</td></tr>
+            <tr class="discussed-row"><td>warned</td><td>4</td><td>23</td><td>&minus;1.58</td></tr>
+            <tr><td>of</td><td>14207</td><td>12895</td><td>+0.09</td></tr>
+            <tr><td>grossness</td><td>&mdash;</td><td>&mdash;</td><td><em>never seen, skipped</em></td></tr>
+            <tr class="negative-row"><td>.</td><td>29981</td><td>30682</td><td>&minus;0.03</td></tr>
+            <tr class="negative-row"><td>that</td><td>6915</td><td>7851</td><td>&minus;0.13</td></tr>
+            <tr><td>is</td><td>11862</td><td>10394</td><td>+0.12</td></tr>
+            <tr class="negative-row"><td>all</td><td>2428</td><td>2430</td><td>&minus;0.01</td></tr>
+            <tr class="negative-row"><td>i</td><td>14814</td><td>16707</td><td>&minus;0.13</td></tr>
+            <tr><td>need</td><td>524</td><td>409</td><td>+0.24</td></tr>
+            <tr class="negative-row"><td>to</td><td>15877</td><td>16647</td><td>&minus;0.06</td></tr>
+            <tr class="negative-row"><td>say</td><td>503</td><td>553</td><td>&minus;0.10</td></tr>
+        </tbody>
+    </table>
+
+</section>
+
+
+<section id="code">
+
+    <h2>Source Code</h2>
+
+    <div class="code-links">
+
+        <a href="code/A4.py" target="_blank">
+            Assignment 4 - Naive Bayes Classifier
+        </a>
+
+    </div>
+
+</section>
+
+</main>
+
+</body>
+
+</html>
